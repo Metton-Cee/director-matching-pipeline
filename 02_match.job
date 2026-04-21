@@ -1,0 +1,26 @@
+#!/bin/bash
+# =============================================================================
+# 02_match.job — Stage 2: Director-Voter Record Linkage
+#
+# Dependency: Submit AFTER 01_preprocess.job completes (all array tasks).
+# Usage:
+#   sbatch --dependency=afterok:<JOB_ID_OF_STAGE1> jobs/02_match.job
+#
+# Array logic: one node per state parquet file produced by Stage 1.
+# Adjust --array upper bound to match the number of states in your dataset.
+# =============================================================================
+
+#SBATCH --job-name=director_match
+#SBATCH --array=1-51                   # 50 states + DC; edit to match actual file count
+#SBATCH --cpus-per-task=4
+#SBATCH --mem=32G                      # Matching is memory-intensive; adjust per state size
+#SBATCH --time=02:00:00
+#SBATCH --output=logs/match_%A_%a.out
+#SBATCH --error=logs/match_%A_%a.err
+
+# --- Environment Setup -------------------------------------------------------
+source ~/.bashrc
+conda activate your_env_name          # Replace with your actual conda env
+
+# --- Execute Stage 2 ---------------------------------------------------------
+python src/02_match_directors.py --task_id $SLURM_ARRAY_TASK_ID
